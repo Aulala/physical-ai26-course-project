@@ -1,0 +1,70 @@
+# Object Poses axis (STAR-Gen VB-POSE) — Cup Stacking 草稿 v1
+#
+# 由 specs/cup_stacking/object_pose.ttl 複製後填值。說明見 docs/object_pose.md §3.2，
+# 操作流程見 docs/team_runbook.md。
+#
+# 選值理由（寫報告第 4 章 Data Quality Analysis 用）：
+#
+# 1. 區域（area）＝公開評估檔 eval/cup_stacking_eval.py 的隨機範圍
+#    - blue_cup：init_state.pos (8.90, 6.48) ± 0.10 m → x 8.80–9.00，y 6.38–6.58
+#    - pink_cup：init_state.pos (9.10, 6.48) ± 0.10 m → x 9.00–9.20，y 6.38–6.58
+#    - 不照抄錄製設定的範圍：docs/object_pose.md 提醒「照抄現有資料的範圍會把缺口藏起來」。
+#      錄製設定（cup_stacking_env_cfg.py）預設只有 blue x 8.90–9.00、y 6.47–6.57，
+#      pink x 9.09–9.12、y 6.45–6.48，遠小於評估範圍，這正是要用這個 spec 找出來的缺口。
+#    - 私有評估（private test）的位置不同，之後 compare 若顯示 rollout 落在區域外，
+#      依報告的 "Grow your area" 建議整格擴大。
+#
+# 2. 格子（grid）＝4 × 4，每格 5 cm × 5 cm
+#    - 兩杯最小間距設 11 cm（再近會重疊），可推估杯子直徑略小於 11 cm；位置差半個杯身（約 5 cm）
+#      夾取軌跡就明顯不同（docs 建議以「物件移動多少就要改夾法」當尺度）。
+#    - 2 × 2（10 cm 一格）太粗，看不出缺口在哪；更細則所需筆數暴增。
+#
+# 3. 每格最少筆數（minEpisodesPerCell）＝3
+#    - 1 只代表「有一筆」，3 才代表該區有重複示範。
+#    - 最低需求 4 × 4 × 3 = 48 筆／物件；隨機擺放不會剛好平均，實務上約需 100–150 筆成功示範。
+#    - 第 1 輪資料若量不夠，可先降成 2 看分布，但報告要寫清楚。
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+spec:object_pose_axis a cp:ObjectPoseAxis .
+
+# --- BEGIN OBJECT ---
+spec:object_pose_axis cp:hasRequirement spec:blue_cup_requirement .
+
+spec:blue_cup_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:blue_cup ;
+    cp:hasAreaConfiguration spec:blue_cup_area ;
+    cp:minEpisodesPerCell 3 .
+
+spec:blue_cup a cp:TaskObject ;
+    cp:name "blue_cup" .
+
+spec:blue_cup_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:blue_cup_grid ;
+    cp:areaXMin 8.80 ; cp:areaXMax 9.00 ;
+    cp:areaYMin 6.38 ; cp:areaYMax 6.58 .
+
+spec:blue_cup_grid a cp:CoverageGrid ;
+    cp:numCellW 4 ; cp:numCellH 4 .
+# --- END OBJECT ---
+
+# --- BEGIN OBJECT ---
+spec:object_pose_axis cp:hasRequirement spec:pink_cup_requirement .
+
+spec:pink_cup_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:pink_cup ;
+    cp:hasAreaConfiguration spec:pink_cup_area ;
+    cp:minEpisodesPerCell 3 .
+
+spec:pink_cup a cp:TaskObject ;
+    cp:name "pink_cup" .
+
+spec:pink_cup_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:pink_cup_grid ;
+    cp:areaXMin 9.00 ; cp:areaXMax 9.20 ;
+    cp:areaYMin 6.38 ; cp:areaYMax 6.58 .
+
+spec:pink_cup_grid a cp:CoverageGrid ;
+    cp:numCellW 4 ; cp:numCellH 4 .
+# --- END OBJECT ---
