@@ -14,7 +14,9 @@
 | `cup_stacking_v1`（第 1 輪） | 狀態機 | 無（預設） | / 50 | `object_pose.ttl` | 5/16、2/16 | `1d19bda8` | 2026-12-18 | Yxy-92 |
 | `cup_stacking_v2` | 狀態機 | 無（預設） | / 24 | `object_pose.ttl` | 3/16、2/16 | `9b7285e3` | 2026-12-18 | Yxy-92 |
 | `cup_r2`（v1＋v2＋2 筆，只加量的對照） | 狀態機 | 無（預設） | / 76 | `object_pose.ttl` | 5/16、2/16 | `3c66291d` | 2026-12-22 | Yxy-92 |
-| `cup_r2_wide`（第 2 輪；目前只有煙霧測試） | 狀態機 | 煙霧測試：blue x、y ±0.08，pink x、y −0.03～0.08；正式收改用 runbook §5 的範圍 | 5 / 5 | `object_pose.ttl` | 0/16、0/16 | `66afc3f9` | 2026-12-23 | Yxy-92 |
+| `cup_r2_wide`（煙霧測試，未用於訓練） | 狀態機 | 煙霧測試：blue x、y ±0.08，pink x、y −0.03～0.08 | 5 / 5 | `object_pose.ttl` | 0/16、0/16 | `66afc3f9` | 2026-12-23 | Yxy-92 |
+| `cup_r2_wide_171`（**第 2 輪**；test5 4 筆＋batch1_45 26 筆＋12-25 補收 141 筆） | 狀態機 | `pose_ranges` 放寬到評估範圍（`bd3cdb8`） | 274 / 171 | `object_pose.ttl` | 14/16、16/16 | `26edf805` | 2026-12-25 | Yxy-92、Aulala |
+| `cup_r2_wide_batch2_c`、`batch3`、`batch4`、`batch5`（未用於訓練） | 狀態機 | 名稱有 wide，實際是預設範圍 | / 139 | — | — | | 2026-12-25 | Yxy-92 |
 
 ## 模型
 
@@ -22,15 +24,23 @@
 |---|---|---|---|---|---|---|---|
 | `act_cup_stacking_v1` | `cup_stacking_v1` | ACT，chunk_size=100，n_action_steps=100，batch_size=8 | 50,000 | 0.039 | [0pz54hgc](https://wandb.ai/aulala-national-ilan-university/lerobot/runs/0pz54hgc) | `fee17253` | Aulala |
 | `diffusion_cup_stacking_v1` | `cup_stacking_v1` | Diffusion，預設參數，batch_size=8 | 50,000 | 0.004 | [16fvr1e9](https://wandb.ai/aulala-national-ilan-university/lerobot/runs/16fvr1e9) | `be91f441` | Aulala |
-| `act_cup_r2_wide` | `cup_r2_wide` | ACT，同第 1 輪 | | | | | |
+| `act_cup_r2_wide_171` | `cup_r2_wide_171` | ACT，同第 1 輪 | 50,000 | 0.041 | [zkjqsz8h](https://wandb.ai/aulala-national-ilan-university/lerobot/runs/zkjqsz8h) | `9ed94daa` | Aulala |
+| `diffusion_cup_r2_wide_171` | `cup_r2_wide_171` | Diffusion，同第 1 輪 | 50,000 | 0.003 | [vlqada68](https://wandb.ai/aulala-national-ilan-university/lerobot/runs/vlqada68) | `5091982a` | Aulala |
 
 ## Rollout
 
 | 模型 | rollout log（`results/rollout/`） | 成功率 | in-distribution 比例 | 區內成功率 | 區外成功率 | 觀察 |
 |---|---|---|---|---|---|---|
 | `act_cup_stacking_v1` | `20261223-005150.jsonl`（在 HF `cup_r2_wide_handoff`，尚未放進 `results/rollout/`） | 1/50（2%） | 1/50（2%） | 0/1 | 1/49 | 幾乎所有起點都在資料覆蓋外；區內只有 1 回合，不足以排除模型本身的問題 |
-| `diffusion_cup_stacking_v1` | 缺 log | **待核實**（回報 35/50） | | | | 回報的 ID／OOD 比例換算為 45／5 回合，與同 seed 的 ACT log（區內 1 回合）不符；找到 log 或重跑前不採用 |
-| `act_cup_r2_wide` | `act_cup_r2_wide.jsonl` | /50 | | | | |
+| `diffusion_cup_stacking_v1` | `20261225-063403.jsonl`（在 HF 該模型 repo 的 `eval_logs/`） | 1/50（2%） | 1/50（2%） | 0/1 | 1/49 | 12-25 重跑的結果；先前回報的 35/50 沒有 log，作廢。和 ACT 一樣只有第 28 回合（從 0 起算）成功 |
+| `act_cup_r2_wide_171` | `20261225-120248.jsonl`（在 Aulala 本機，尚未上傳） | **7/50（14%）** | 41/50（82%） | 7/41（17%） | 0/9 | 起點、指令、評估檔與第 1 輪逐回合相同；`--num_envs 4`（第 1 輪 ACT 為 1） |
+| `diffusion_cup_r2_wide_171` | `20261225-120344.jsonl`（在 Aulala 本機，尚未上傳） | **22/50（44%）** | 41/50（82%） | 21/41（51%） | 1/9（11%） | 起點、指令、評估檔與第 1 輪逐回合相同；`--num_envs 4`。區外 9 回合的藍杯都在左上角 |
+
+判讀第 2 輪結果時的限制：
+
+- 第 2 輪的資料量（50 → 171 筆）和位置範圍同時改變，不能把進步全歸因於覆蓋率。要分開需另做「只加量」的對照
+- 兩輪步數相同（50,000），但資料變多，每筆資料看過的次數較少：第 1 輪約 13.5 epoch，第 2 輪約 3.9 epoch
+- 95% 信賴區間（Wilson，n=50）：ACT 7%～26%，Diffusion 31%～58%
 
 ## 決策紀錄
 
@@ -42,3 +52,5 @@
 | | 第 1 輪用預設錄製範圍 | 刻意保留缺口，取得前後對照的「前」 |
 | 2026-12-23 | 第 2 輪 `pose_ranges` 放寬到評估範圍：blue x −0.15～0.05、y −0.14～0.06；pink x −0.07～0.13、y −0.05～0.15 | 第 1 輪 ACT 的 50 個評估起點只有 1 個在資料覆蓋內。煙霧測試用的較窄範圍只包含其中 6 個，新範圍包含全部 50 個。邊角位置的狀態機成功率尚未實測，正式收之前先收 5～10 筆確認 |
 | 2026-12-23 | spec 維持 4 × 4 格、每格至少 3 筆，不因資料不足而放寬 | 放寬成 2 × 2 格、每格 1 筆時，5 筆資料也會顯示通過，看不出缺口 |
+| 2026-12-25 | 接受藍杯 14/16，不補左上角兩格（x 8.80～8.90、y 6.53～6.58），也不改 spec | 針對這兩格另外測試收集，成功 0 筆，視為狀態機的限制（原因未查）。coverage 因此仍是未通過，報告照實寫 |
+| 2026-12-25 | 第 2 輪訓練沿用第 1 輪的步數與批次大小 | 只改資料，兩輪才能比較 |
